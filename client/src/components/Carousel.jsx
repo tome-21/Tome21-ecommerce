@@ -7,7 +7,6 @@ const BANNERS = [
   { id: 4, image: "/carousel/4.jpg", alt: "Banner 4" },
   { id: 5, image: "/carousel/5.jpg", alt: "Banner 5" },
   { id: 6, image: "/carousel/6.jpg", alt: "Banner 6" },
-  { id: 7, image: "/carousel/7.jpg", alt: "Banner 7" },
 ];
 
 export default function Carousel() {
