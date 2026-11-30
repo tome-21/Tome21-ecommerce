@@ -4,7 +4,7 @@ import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import HeroBanner from "../components/HeroBanner";
+import Carousel from "../components/Carousel";
 
 const apiEndpoint = import.meta.env.VITE_API_URL;
 
@@ -62,21 +62,12 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Header />
 
-      <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-6 flex flex-col space-y-8">
-        {/* Pro Hero / Carousel */}
-        <main className="flex-grow max-w-7xl mx-auto w-full px-4 pt-4 pb-6 flex flex-col space-y-6">
-          <HeroBanner />
-        </main>
+      {/* 1. Full-bleed Hero touching the Header (zero white gap) */}
+      <Carousel />
 
-        {/* Global Error Banner */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-center text-sm font-medium">
-            {error}
-          </div>
-        )}
-
-        {/* Categories Section */}
-        <section>
+      {/* 2. Clean docked Category Bar right under the banner */}
+      <section className="bg-white border-b border-gray-200/70 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 py-5">
           <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
             {loading
               ? Array.from({ length: 8 }).map((_, index) => (
@@ -88,24 +79,32 @@ export default function Home() {
                     to={`/products?category=${category.id}`}
                     className="flex flex-col items-center group cursor-pointer"
                   >
-                    <div className="w-16 h-16 bg-white rounded-full overflow-hidden shadow-sm flex items-center justify-center text-[#3e9d24] group-hover:text-white transition-all duration-300 transform group-hover:-translate-y-1">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gray-50 rounded-full overflow-hidden ring-1 ring-gray-200 group-hover:ring-2 group-hover:ring-[#3e9d24] transition-all duration-300 transform group-hover:-translate-y-0.5">
                       <img
                         src={category.image_url}
                         alt={category.name || "Category image"}
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <span className="text-sm font-medium mt-2 text-gray-700 group-hover:text-[#3e9d24] transition-colors text-center">
+                    <span className="text-xs sm:text-sm font-semibold mt-2 text-gray-700 group-hover:text-[#3e9d24] transition-colors text-center">
                       {category.name}
                     </span>
                   </Link>
                 ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Product Section */}
+      {/* 3. Main Product Feed */}
+      <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-8 flex flex-col space-y-8">
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-center text-sm font-medium">
+            {error}
+          </div>
+        )}
+
         <section>
-          <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+          <h3 className="text-2xl font-bold text-gray-800 mb-6">
             Trending Products
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

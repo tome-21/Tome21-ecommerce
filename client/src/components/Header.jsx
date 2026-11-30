@@ -17,7 +17,7 @@ const Icon = ({ children, className = "w-5 h-5" }) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="1.9"
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
@@ -29,7 +29,7 @@ const Icon = ({ children, className = "w-5 h-5" }) => (
 
 const SearchIcon = ({ className }) => (
   <Icon className={className}>
-    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    <path d="M21 21l-5.2-5.2m1.7-4.8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
   </Icon>
 );
 
@@ -38,39 +38,40 @@ function SearchBar({ value, onChange, onSubmit, onClear, className = "" }) {
     <form
       role="search"
       onSubmit={onSubmit}
-      className={`flex items-stretch bg-white rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-yellow-300 ${className}`}
+      className={`group flex items-center bg-white/95 focus-within:bg-white rounded-full pl-4 pr-1 py-1 shadow-xs border border-white/20 focus-within:ring-2 focus-within:ring-yellow-300 transition-all ${className}`}
     >
       <label htmlFor="site-search" className="sr-only">
         Search products
       </label>
-      <div className="relative flex-1 min-w-0">
-        <input
-          id="site-search"
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="What are you looking for?"
-          autoComplete="off"
-          enterKeyHint="search"
-          className="w-full h-full pl-4 pr-9 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
-        />
-        {value && (
-          <button
-            type="button"
-            onClick={onClear}
-            aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3e9d24]"
-          >
-            &times;
-          </button>
-        )}
-      </div>
+
+      <input
+        id="site-search"
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Search kemis, Tshirt..."
+        autoComplete="off"
+        enterKeyHint="search"
+        className="w-full min-w-0 bg-transparent py-1.5 text-sm text-stone-800 placeholder-stone-400 focus:outline-none"
+      />
+
+      {value && (
+        <button
+          type="button"
+          onClick={onClear}
+          aria-label="Clear search"
+          className="mr-1 w-6 h-6 shrink-0 flex items-center justify-center rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 text-base leading-none transition-colors"
+        >
+          ×
+        </button>
+      )}
+
       <button
         type="submit"
         aria-label="Search"
-        className="px-4 sm:px-5 bg-yellow-400 hover:bg-yellow-300 text-slate-900 transition-colors focus-visible:outline-none focus-visible:bg-yellow-300"
+        className="h-8 px-3.5 shrink-0 rounded-full bg-yellow-400 hover:bg-yellow-300 active:scale-[0.98] text-stone-950 flex items-center justify-center transition-all cursor-pointer"
       >
-        <SearchIcon className="w-5 h-5" />
+        <SearchIcon className="w-4 h-4" />
       </button>
     </form>
   );
@@ -78,14 +79,13 @@ function SearchBar({ value, onChange, onSubmit, onClear, className = "" }) {
 
 /**
  * Props
- * - cartCount: optional number. Shows a badge on the cart button when > 0.
+ * - cartCount: optional number. Shows a badge on the cart link when > 0.
  */
 export default function Header({ cartCount = 0 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Keep the input in sync with the ?q= in the URL
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   useEffect(() => {
     setSearchTerm(searchParams.get("q") || "");
@@ -120,43 +120,43 @@ export default function Header({ cartCount = 0 }) {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#3e9d24] text-white shadow-md">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 sm:gap-6">
-        {/* Logo */}
+    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#43a627] via-[#3e9d24] to-[#35881e] text-white border-b border-black/10 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-3 sm:gap-5">
+        {/* Brand Wordmark */}
         <Link
           to="/"
-          className={`text-2xl sm:text-3xl font-black tracking-tight shrink-0 rounded ${focusRing}`}
+          className={`text-xl sm:text-2xl font-extrabold tracking-tight shrink-0 rounded-lg px-1 py-0.5 flex items-baseline gap-0.5 ${focusRing}`}
           aria-label="Tome21 home"
         >
-          Tome<span className="text-yellow-300">21</span>
+          <span>Tome</span>
+          <span className="text-yellow-300">21</span>
         </Link>
 
-        {/* Desktop search */}
+        {/* Desktop Pill Search */}
         {shouldShowSearch ? (
           <SearchBar
             {...searchProps}
-            className="hidden md:flex flex-1 max-w-2xl"
+            className="hidden md:flex flex-1 max-w-xl mx-auto"
           />
         ) : (
           <div className="hidden md:block flex-1" />
         )}
 
-        {/* Actions */}
+        {/* Primary Actions: Orders, Cart & Auth */}
         <nav
-          aria-label="Account and cart"
-          className="ml-auto md:ml-0 flex items-center gap-1 sm:gap-2"
+          aria-label="Primary actions"
+          className="ml-auto md:ml-0 flex items-center gap-1.5 sm:gap-2 shrink-0"
         >
-          <HeaderAuth />
-
           <Link
             to="/orders"
-            title="My orders"
             aria-current={onOrders ? "page" : undefined}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${focusRing} ${
-              onOrders ? "bg-white/25" : "hover:bg-white/15"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${focusRing} ${
+              onOrders
+                ? "bg-white text-[#2e7c1a] font-semibold shadow-xs"
+                : "text-white/95 hover:bg-white/15"
             }`}
           >
-            <Icon className="w-6 h-6">
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5">
               <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </Icon>
             <span className="hidden lg:inline">Orders</span>
@@ -166,30 +166,34 @@ export default function Header({ cartCount = 0 }) {
             to="/cart"
             aria-current={onCart ? "page" : undefined}
             aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
-            className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${focusRing} ${
-              onCart ? "bg-white/25" : "hover:bg-white/15"
+            className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${focusRing} ${
+              onCart
+                ? "bg-white text-[#2e7c1a] font-semibold shadow-xs"
+                : "text-white/95 hover:bg-white/15"
             }`}
           >
-            <Icon className="w-6 h-6">
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5">
               <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </Icon>
             <span className="hidden sm:inline">Cart</span>
             {cartCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -top-0.5 left-6 sm:left-5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-yellow-400 text-slate-900 text-[11px] font-bold leading-none"
+                className="ml-0.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-yellow-400 text-stone-950 text-[11px] font-extrabold leading-none"
               >
                 {cartCount > 99 ? "99+" : cartCount}
               </span>
             )}
           </Link>
+
+          <HeaderAuth />
         </nav>
       </div>
 
-      {/* Mobile search */}
+      {/* Mobile Pill Search */}
       {shouldShowSearch && (
-        <div className="md:hidden px-4 pb-3">
-          <SearchBar {...searchProps} className="flex" />
+        <div className="md:hidden px-4 pb-2.5">
+          <SearchBar {...searchProps} className="w-full" />
         </div>
       )}
     </header>
