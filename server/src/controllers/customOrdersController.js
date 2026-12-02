@@ -20,9 +20,9 @@ export const createCustomOrder = async (req, res) => {
     const { customer_name, phone_number, telegram_username, description } =
       req.body;
 
-    if (!customer_name?.trim() || !phone_number?.trim() || !description?.trim()) {
+    if (!customer_name?.trim() || !phone_number?.trim()) {
       return res.status(400).json({
-        error: "Name, phone number, and description are required",
+        error: "Name and phone number are required",
       });
     }
 
@@ -40,7 +40,7 @@ export const createCustomOrder = async (req, res) => {
       customerName: customer_name.trim(),
       phoneNumber: phone_number.trim(),
       telegramUsername: telegram_username?.trim() || null,
-      description: description.trim(),
+      description: description.trim() || null,
       referenceImageUrl: uploadedImage.image_url, // <-- matches your uploadImage return key
       referencePublicId: uploadedImage.public_id,
     });

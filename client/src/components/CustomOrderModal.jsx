@@ -92,7 +92,7 @@ export default function CustomOrderModal({ isOpen, onClose }) {
                 Order a Custom Design
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
-                No payment needed now—we call you first to agree on price and details.
+                No payment needed now we call you first to agree on price and details.
               </p>
             </div>
 
@@ -145,7 +145,7 @@ export default function CustomOrderModal({ isOpen, onClose }) {
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Design Notes (Size, Color, Material, Delivery) *
+                Design Notes (Size, Color, Material, Delivery) (optional)
               </label>
               <textarea
                 rows={3}

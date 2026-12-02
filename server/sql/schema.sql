@@ -99,7 +99,7 @@ CREATE TABLE order_items (
 -- CUSTOM DESIGN REQUESTS (Quote / Call-First Workflow)
 CREATE TABLE custom_orders (
     id BIGSERIAL PRIMARY KEY,
-    user_id BIGINT REFERENCES users(id) ON DELETE SET NULL, -- Nullable so guests can submit!
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, 
     
     -- Customer contact info (Mandatory for callback)
     customer_name VARCHAR(100) NOT NULL,
@@ -107,7 +107,7 @@ CREATE TABLE custom_orders (
     telegram_username VARCHAR(100), -- Huge plus for sending design previews/receipts in Ethiopia
     
     -- Design details
-    description TEXT NOT NULL, -- Size, fabric/material, color, delivery area, etc.
+    description TEXT
     reference_image_url TEXT NOT NULL,
     reference_public_id TEXT NOT NULL,
     
