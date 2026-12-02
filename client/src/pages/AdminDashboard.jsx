@@ -4,9 +4,15 @@ import useAuth from "../hooks/useAuth";
 import ProductsManager from "../components/admin/productsManager/ProductsManager";
 import CategoriesManager from "../components/admin/CategoriesManager";
 import OrdersManager from "../components/admin/OrdersManager";
+import CustomOrdersManager from "../components/admin/CustomOrdersManager";
 
 const TABS = [
   { id: "orders", label: "Orders", Component: OrdersManager },
+  {
+    id: "custom-orders",
+    label: "Custom Orders",
+    Component: CustomOrdersManager,
+  },
   { id: "products", label: "Products", Component: ProductsManager },
   { id: "categories", label: "Categories", Component: CategoriesManager },
 ];

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
+import CustomOrderCard from "../components/CustomOrderCard";
+import CustomOrderModal from "../components/CustomOrderModal";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import Carousel from "../components/Carousel";
@@ -34,12 +36,12 @@ export default function Home() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
 
   useEffect(() => {
     const getData = async () => {
       try {
         setLoading(true);
-        // Fetch concurrently for maximum speed
         const [categoriesRes, productsRes] = await Promise.all([
           axios.get(`${apiEndpoint}/categories`),
           axios.get(`${apiEndpoint}/products/top`),
@@ -61,11 +63,9 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Header />
-
-      {/* 1. Full-bleed Hero touching the Header (zero white gap) */}
       <Carousel />
 
-      {/* 2. Clean docked Category Bar right under the banner */}
+      {/* Category Bar */}
       <section className="bg-white border-b border-gray-200/70 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 py-5">
           <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
@@ -95,7 +95,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Main Product Feed */}
+      {/* Main Product Feed */}
       <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-8 flex flex-col space-y-8">
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-center text-sm font-medium">
@@ -108,16 +108,29 @@ export default function Home() {
             Trending Products
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {loading
-              ? Array.from({ length: 8 }).map((_, index) => (
-                  <ProductSkeleton key={index} />
-                ))
-              : products.map((product) => (
+            {loading ? (
+              Array.from({ length: 8 }).map((_, index) => (
+                <ProductSkeleton key={index} />
+              ))
+            ) : (
+              <>
+                <CustomOrderCard onOpen={() => setIsCustomModalOpen(true)} />
+
+                {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
+                {/* 1. Card goes inside the grid */}
+              </>
+            )}
           </div>
         </section>
       </main>
+
+      {/* 2. Modal sits at page level so it covers the screen when opened */}
+      <CustomOrderModal
+        isOpen={isCustomModalOpen}
+        onClose={() => setIsCustomModalOpen(false)}
+      />
 
       <Footer />
     </div>

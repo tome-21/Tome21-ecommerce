@@ -12,7 +12,7 @@ import productImageRoutes from "./routes/productImageRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
-
+import customOrdersRoutes from "./routes/customOrdersRoutes.js";
 // auth
 import session from "express-session";
 import passport from "./config/passport.js";
@@ -89,6 +89,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/custom-orders", customOrdersRoutes);
 
 app.listen(port, () => {
   console.log(`server running`);

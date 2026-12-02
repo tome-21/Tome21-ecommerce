@@ -81,7 +81,10 @@ CREATE TABLE orders (
         )),
     payment_method VARCHAR(20) NOT NULL
         CHECK (payment_method IN ('cbe', 'telebirr')),
-    payment_reference TEXT NOT NULL UNIQUE
+    payment_reference TEXT NOT NULL UNIQUE,
+    payment_status VARCHAR(20) NOT NULL DEFAULT 'pending'
+    CHECK (payment_status IN ('pending', 'paid', 'failed', 'refunded')),
+    verified_amount NUMERIC(12, 2) CHECK (verified_amount >= 0),
 );
 
 -- ORDER ITEMS
@@ -93,7 +96,40 @@ CREATE TABLE order_items (
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     price NUMERIC(12, 2) NOT NULL CHECK (price >= 0)
 );
-
+-- CUSTOM DESIGN REQUESTS (Quote / Call-First Workflow)
+CREATE TABLE custom_orders (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE SET NULL, -- Nullable so guests can submit!
+    
+    -- Customer contact info (Mandatory for callback)
+    customer_name VARCHAR(100) NOT NULL,
+    phone_number VARCHAR(20) NOT NULL,
+    telegram_username VARCHAR(100), -- Huge plus for sending design previews/receipts in Ethiopia
+    
+    -- Design details
+    description TEXT NOT NULL, -- Size, fabric/material, color, delivery area, etc.
+    reference_image_url TEXT NOT NULL,
+    reference_public_id TEXT NOT NULL,
+    
+    -- Workflow & Pricing (Filled in after you call them)
+    status VARCHAR(30) NOT NULL DEFAULT 'new_request'
+        CHECK (status IN (
+            'new_request',      -- Just submitted, waiting for your call
+            'called_quoted',    -- You called and gave them a price
+            'confirmed_paid',   -- Customer agreed and paid
+            'in_production',    -- Making the product
+            'delivered',        -- Completed
+            'cancelled'         -- Didn't answer / declined price
+        )),
+    agreed_price NUMERIC(12, 2) CHECK (agreed_price >= 0),
+    payment_method VARCHAR(20)
+        CHECK (payment_method IN ('cbe', 'telebirr')),
+    payment_reference TEXT UNIQUE,
+    admin_notes TEXT, -- Private notes from your phone call
+    
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 -- Indexes for common foreign-key lookups
 CREATE INDEX idx_products_category_id
     ON products(category_id);
@@ -112,3 +148,9 @@ CREATE INDEX idx_order_items_product_id
 
 CREATE INDEX idx_order_items_order_id
     ON order_items(order_id);
+
+
+--for custome order
+
+CREATE INDEX idx_custom_orders_status ON custom_orders(status);
+CREATE INDEX idx_custom_orders_user_id ON custom_orders(user_id);
