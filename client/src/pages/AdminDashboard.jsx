@@ -5,8 +5,10 @@ import ProductsManager from "../components/admin/productsManager/ProductsManager
 import CategoriesManager from "../components/admin/CategoriesManager";
 import OrdersManager from "../components/admin/OrdersManager";
 import CustomOrdersManager from "../components/admin/CustomOrdersManager";
+import AnalyticsDashboard from "../components/admin/AnalyticsDashboard";
 
 const TABS = [
+  { id: "analytics", label: "Analytics", Component: AnalyticsDashboard },
   { id: "orders", label: "Orders", Component: OrdersManager },
   {
     id: "custom-orders",

@@ -4,6 +4,7 @@ import axios from "axios";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
+import { track } from "../utils/track";
 
 const apiEndpoint = import.meta.env.VITE_API_URL;
 
@@ -56,8 +57,6 @@ function Gallery({ images, name }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
-
-  useEffect(() => setIndex(0), [images]);
 
   const count = images.length;
   const go = (i) => setIndex((i + count) % count);
@@ -224,6 +223,11 @@ export default function ProductDetails() {
     if (product?.name) document.title = `${product.name} | Tome21`;
   }, [product]);
 
+  /* Analytics: count one view per product */
+  useEffect(() => {
+    if (product?.id) track("product_view", { productId: product.id });
+  }, [product?.id]);
+
   /* More from the same category */
   useEffect(() => {
     setRelated([]);
@@ -260,8 +264,8 @@ export default function ProductDetails() {
       await axios.post(
         `${apiEndpoint}/cart`,
         {
-          productId: Number(product.id), // FIX: Changed product_id to productId, forced Number
-          quantity: Number(quantity), // FIX: Forced Number
+          productId: Number(product.id),
+          quantity: Number(quantity),
         },
         { withCredentials: true },
       );
@@ -378,7 +382,7 @@ export default function ProductDetails() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start">
-          <Gallery images={images} name={product.name} />
+          <Gallery key={product.id} images={images} name={product.name} />
 
           {/* Buy panel */}
           <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
@@ -490,7 +494,7 @@ export default function ProductDetails() {
             )}
 
             {/* Actions */}
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-5 grid grid-cols-1 gap-3">
               <button
                 type="button"
                 onClick={() => addToCart()}

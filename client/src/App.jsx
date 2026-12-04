@@ -12,8 +12,10 @@ import Terms from "./pages/infoPages/Terms";
 import Privacy from "./pages/infoPages/Privacy";
 import Safety from "./pages/infoPages/Safety";
 import FAQ from "./pages/infoPages/FAQ";
+import usePageViews from "./hooks/usePageViews.js";
 
 const App = () => {
+  usePageViews();
   return (
     <>
       <Routes>

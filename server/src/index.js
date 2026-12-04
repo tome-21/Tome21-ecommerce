@@ -20,6 +20,11 @@ import authRoutes from "./routes/authRoutes.js";
 
 // admin
 import adminOrderRoutes from "./routes/adminOrderRoutes.js";
+// track and analysis
+import trackRoutes from "./routes/trackRoute.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+
+
 
 const allowedOrigins = [
   "https://tome21.com",
@@ -90,6 +95,10 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/custom-orders", customOrdersRoutes);
+
+app.use("/api/track", trackRoutes);
+app.use("/api/admin/analytics", analyticsRoutes);
+
 
 app.listen(port, () => {
   console.log(`server running`);

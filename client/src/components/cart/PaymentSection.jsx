@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { track } from "../../utils/track";
+
 const inputClass = (hasError) =>
   `w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white transition-all focus:outline-none focus:ring-2 ${
     hasError
@@ -15,16 +18,32 @@ export default function PaymentSection({
 }) {
   const money = (n) => Number(n).toLocaleString("en-US");
 
+  /* Analytics: runs once when this section appears */
+  useEffect(() => {
+    track("begin_checkout");
+  }, []);
+
   const referenceError =
     touched.reference && !payment.reference.trim()
       ? "Enter your transaction reference."
       : "";
+
   const suffixError =
     touched.accountSuffix &&
     payment.method === "cbe" &&
     payment.accountSuffix.trim().length !== 8
       ? "Enter the last 8 digits of your CBE account."
       : "";
+
+  /* Only allow digits in the CBE suffix */
+  const handleSuffixChange = (e) => {
+    onChange({
+      target: {
+        name: "accountSuffix",
+        value: e.target.value.replace(/\D/g, ""),
+      },
+    });
+  };
 
   return (
     <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6">
@@ -35,14 +54,14 @@ export default function PaymentSection({
         Transfer the total amount, select the channel, and enter your reference.
       </p>
 
-      {/* Modern instructions box */}
+      {/* Instructions box */}
       <div className="mb-6 rounded-xl bg-gradient-to-br from-green-50/70 to-emerald-50/30 border border-green-100 p-4 text-sm">
         <p className="font-bold text-[#2f7d1b] mb-3">
           Step 1: Transfer ETB {money(total)} to one of our accounts:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-          {/* Telebirr Details */}
+          {/* Telebirr details */}
           <div className="bg-white p-3.5 rounded-xl border border-gray-100 shadow-xs flex items-start gap-3">
             <img
               src="/telebirr-logo.svg"
@@ -64,7 +83,7 @@ export default function PaymentSection({
             </div>
           </div>
 
-          {/* CBE Details */}
+          {/* CBE details */}
           <div className="bg-white p-3.5 rounded-xl border border-gray-100 shadow-xs flex items-start gap-3">
             <img
               src="/cbe-logo.svg"
@@ -81,9 +100,7 @@ export default function PaymentSection({
               </p>
               <p className="text-gray-500 text-xs">
                 Account:{" "}
-                <span className="font-bold text-gray-900">
-                  1000352229427
-                </span>
+                <span className="font-bold text-gray-900">1000352229427</span>
               </p>
             </div>
           </div>
@@ -91,13 +108,15 @@ export default function PaymentSection({
       </div>
 
       <div className="space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+        {/* Method picker */}
+        <fieldset className="min-w-0">
+          <legend className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
             Step 2: Select Payment Method Used
-          </label>
+          </legend>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
+              aria-pressed={payment.method === "telebirr"}
               onClick={() =>
                 setPayment((prev) => ({ ...prev, method: "telebirr" }))
               }
@@ -113,7 +132,11 @@ export default function PaymentSection({
                 className="w-6 h-6 object-contain"
               />
               <span
-                className={`text-sm font-bold ${payment.method === "telebirr" ? "text-[#2f7d1b]" : "text-gray-700"}`}
+                className={`text-sm font-bold ${
+                  payment.method === "telebirr"
+                    ? "text-[#2f7d1b]"
+                    : "text-gray-700"
+                }`}
               >
                 Telebirr
               </span>
@@ -121,6 +144,7 @@ export default function PaymentSection({
 
             <button
               type="button"
+              aria-pressed={payment.method === "cbe"}
               onClick={() => setPayment((prev) => ({ ...prev, method: "cbe" }))}
               className={`flex items-center justify-center gap-3.5 border rounded-xl py-3 px-4 transition-all duration-200 cursor-pointer ${
                 payment.method === "cbe"
@@ -134,14 +158,17 @@ export default function PaymentSection({
                 className="w-6 h-6 object-contain"
               />
               <span
-                className={`text-sm font-bold ${payment.method === "cbe" ? "text-[#2f7d1b]" : "text-gray-700"}`}
+                className={`text-sm font-bold ${
+                  payment.method === "cbe" ? "text-[#2f7d1b]" : "text-gray-700"
+                }`}
               >
                 CBE
               </span>
             </button>
           </div>
-        </div>
+        </fieldset>
 
+        {/* Reference + suffix */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div>
             <label
@@ -184,9 +211,10 @@ export default function PaymentSection({
                 id="accountSuffix"
                 name="accountSuffix"
                 type="text"
+                inputMode="numeric"
                 maxLength={8}
                 value={payment.accountSuffix}
-                onChange={onChange}
+                onChange={handleSuffixChange}
                 onBlur={onBlur}
                 placeholder="e.g. 12345729"
                 aria-invalid={!!suffixError}

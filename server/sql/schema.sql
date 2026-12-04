@@ -53,7 +53,9 @@ CREATE TABLE cart_items (
     product_id BIGINT NOT NULL
         REFERENCES products(id) ON DELETE CASCADE,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
-    UNIQUE (user_id, product_id)
+    UNIQUE (user_id, product_id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ORDERS
@@ -123,6 +125,21 @@ CREATE TABLE custom_orders (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+-- visitors tracking 
+
+CREATE TABLE site_events (
+    id BIGSERIAL PRIMARY KEY,
+    visitor_id UUID NOT NULL,
+    user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    event_type VARCHAR(30) NOT NULL
+        CHECK (event_type IN ('page_view', 'product_view', 'add_to_cart', 'begin_checkout')),
+    path TEXT,
+    product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Indexes for common foreign-key lookups
 CREATE INDEX idx_products_category_id
     ON products(category_id);
@@ -147,3 +164,12 @@ CREATE INDEX idx_order_items_order_id
 
 CREATE INDEX idx_custom_orders_status ON custom_orders(status);
 CREATE INDEX idx_custom_orders_user_id ON custom_orders(user_id);
+
+-- for cart analysis
+CREATE INDEX idx_orders_created_at ON orders(created_at);
+CREATE INDEX idx_users_created_at ON users(created_at);
+
+-- for visitors tracking 
+CREATE INDEX idx_site_events_created_at ON site_events(created_at);
+CREATE INDEX idx_site_events_type_created ON site_events(event_type, created_at);
+CREATE INDEX idx_site_events_product ON site_events(product_id) WHERE product_id IS NOT NULL;
