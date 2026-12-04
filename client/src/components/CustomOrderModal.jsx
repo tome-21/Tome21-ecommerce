@@ -6,7 +6,7 @@ import {
   ImagePlus,
   Phone,
   Send,
-  Sparkles,
+  // Sparkles,
   Trash2,
   UploadCloud,
   Wallet,
@@ -302,9 +302,7 @@ export default function CustomOrderModal({ isOpen, onClose, user }) {
           <form onSubmit={handleSubmit}>
             {/* Header */}
             <div className="bg-gradient-to-br from-[#3e9d24] to-[#2f7d1b] text-white px-6 pt-7 pb-6 rounded-t-3xl">
-              <span className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mb-3">
-                <Sparkles className="w-6 h-6" />
-              </span>
+              
               <h3 id="custom-order-title" className="text-xl font-bold">
                 Order your own design
               </h3>
