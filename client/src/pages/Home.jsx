@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import axios from "axios";
 
 import Header from "../components/Header";
@@ -10,9 +10,12 @@ import CustomOrderModal from "../components/CustomOrderModal";
 import Carousel from "../components/Carousel";
 import useAuth from "../hooks/useAuth";
 
-const apiEndpoint = import.meta.env.VITE_API_URL;
+const apiEndpoint = import.meta.env.VITE_API_URL || "";
 const CATEGORY_SKELETON_COUNT = 8;
 const PRODUCT_SKELETON_COUNT = 8;
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3e9d24] focus-visible:ring-offset-2";
 
 // ---------- Skeletons (can be moved to components/ later) ----------
 const CategorySkeleton = () => (
@@ -51,7 +54,9 @@ function useHomeData() {
 
         const [categoriesRes, productsRes] = await Promise.all([
           axios.get(`${apiEndpoint}/categories`, { signal: controller.signal }),
-          axios.get(`${apiEndpoint}/products/top`, { signal: controller.signal }),
+          axios.get(`${apiEndpoint}/products/top`, {
+            signal: controller.signal,
+          }),
         ]);
 
         setCategories(categoriesRes.data);
@@ -75,19 +80,47 @@ function useHomeData() {
 // ---------- Page ----------
 export default function Home() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { products, categories, loading, error } = useHomeData();
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const handleOpenCustomOrder = () => {
     if (!user) {
-      navigate("/login");
+      setLoginPromptOpen(true);
       return;
     }
     setIsCustomModalOpen(true);
   };
 
   const handleCloseCustomOrder = () => setIsCustomModalOpen(false);
+
+  if (loginPromptOpen && !user) {
+    return (
+      <div className="min-h-screen flex flex-col bg-gray-50">
+        <Header />
+        <main className="flex-1 flex items-center justify-center px-4 py-12">
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-gray-100 shadow-xs p-8 text-center">
+            <h1 className="text-xl font-bold text-gray-900 mb-2">
+              Log in required
+            </h1>
+            <p className="text-xs text-gray-500 mb-6">
+              Log in to place and manage custom orders.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = `${apiEndpoint}/auth/google`;
+              }}
+              className={`w-full bg-[#3e9d24] text-white font-bold py-3 rounded-xl hover:bg-[#2f7d1b] transition-colors cursor-pointer ${focusRing}`}
+            >
+              Continue with Google
+            </button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">

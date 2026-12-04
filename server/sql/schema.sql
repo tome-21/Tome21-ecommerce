@@ -73,18 +73,12 @@ CREATE TABLE orders (
     shipping_phone VARCHAR(20) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    -- Payment details (Mandatory on creation for Pay-First)
-    payment_status VARCHAR(20) NOT NULL DEFAULT 'paid'
-        CHECK (payment_status IN (
-            'pending', 'paid', 'failed', 'refunded'
-        )),
     payment_method VARCHAR(20) NOT NULL
         CHECK (payment_method IN ('cbe', 'telebirr')),
     payment_reference TEXT NOT NULL UNIQUE,
     payment_status VARCHAR(20) NOT NULL DEFAULT 'pending'
     CHECK (payment_status IN ('pending', 'paid', 'failed', 'refunded')),
-    verified_amount NUMERIC(12, 2) CHECK (verified_amount >= 0),
+    verified_amount NUMERIC(12, 2) CHECK (verified_amount >= 0)
 );
 
 -- ORDER ITEMS
@@ -104,10 +98,9 @@ CREATE TABLE custom_orders (
     -- Customer contact info (Mandatory for callback)
     customer_name VARCHAR(100) NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
-    telegram_username VARCHAR(100), -- Huge plus for sending design previews/receipts in Ethiopia
-    
+    telegram_username VARCHAR(100), 
     -- Design details
-    description TEXT
+    description TEXT,
     reference_image_url TEXT NOT NULL,
     reference_public_id TEXT NOT NULL,
     
