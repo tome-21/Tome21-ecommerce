@@ -21,7 +21,7 @@ export default function Carousel() {
     const timer = setInterval(() => {
       setIsTransitioning(true);
       setCurrentIndex((prev) => prev + 1);
-    }, 4000);
+    }, 6000);
 
     return () => clearInterval(timer);
   }, []);

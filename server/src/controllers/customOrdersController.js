@@ -2,13 +2,14 @@ import {
   uploadImage,
   deleteCloudinaryImage,
 } from "../services/cloudinaryService.js";
-import { verifyPayment } from "../services/paymentService.js"; // adjust filename if needed
+import { verifyPayment } from "../services/paymentService.js";
 import {
   insertCustomOrder,
   findAllCustomOrders,
   findCustomOrderById,
   updateCustomOrderDetails,
   markCustomOrderPaid,
+  findCustomOrderByUserId,
 } from "../models/customOrderModel.js";
 
 // POST /api/custom-orders
@@ -41,7 +42,7 @@ export const createCustomOrder = async (req, res) => {
       phoneNumber: phone_number.trim(),
       telegramUsername: telegram_username?.trim() || null,
       description: description.trim() || null,
-      referenceImageUrl: uploadedImage.image_url, // <-- matches your uploadImage return key
+      referenceImageUrl: uploadedImage.image_url,
       referencePublicId: uploadedImage.public_id,
     });
 
@@ -52,7 +53,6 @@ export const createCustomOrder = async (req, res) => {
       data: customOrder,
     });
   } catch (error) {
-    // Clean up the uploaded image if the database insert failed
     if (uploadedImage?.public_id && !databaseCreated) {
       try {
         await deleteCloudinaryImage(uploadedImage.public_id);
@@ -85,6 +85,20 @@ export const listCustomOrders = async (req, res) => {
   }
 };
 
+export const getCustomOrdersByUser = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const result = await findCustomOrderByUserId(userId);
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "server error",
+    });
+  }
+};
 // PATCH /api/custom-orders/:id
 export const updateCustomOrder = async (req, res) => {
   try {
@@ -123,15 +137,37 @@ export const verifyCustomOrderPayment = async (req, res) => {
     const { method, reference, accountSuffix } = req.body;
 
     const order = await findCustomOrderById(id);
-    if (!order) {
-      return res.status(404).json({
-        error: "Custom order not found",
-      });
+
+    // 404 for both "doesn't exist" and "not yours", so IDs can't be probed
+    if (!order || order.user_id !== req.user.id) {
+      return res.status(404).json({ error: "Custom order not found" });
     }
 
     if (order.agreed_price == null) {
       return res.status(400).json({
-        error: "Set agreed_price after calling the customer first",
+        error:
+          "This order has no quote yet. We'll call you with a price first.",
+      });
+    }
+
+    if (order.payment_status === "paid") {
+      return res.status(400).json({ error: "This order is already paid" });
+    }
+
+    if (["cancelled", "delivered"].includes(order.status)) {
+      return res.status(400).json({ error: "This order can't be paid" });
+    }
+    const cleanMethod = String(method || "")
+      .trim()
+      .toLowerCase();
+
+    if (!["telebirr", "cbe"].includes(cleanMethod)) {
+      return res.status(400).json({ error: "Choose Telebirr or CBE" });
+    }
+
+    if (cleanMethod === "cbe" && !/^\d{8}$/.test(String(accountSuffix || ""))) {
+      return res.status(400).json({
+        error: "Enter the last 8 digits of the account you paid from",
       });
     }
 
@@ -139,7 +175,7 @@ export const verifyCustomOrderPayment = async (req, res) => {
 
     if (verified.verifiedAmount < Number(order.agreed_price)) {
       return res.status(400).json({
-        error: `Paid amount (${verified.verifiedAmount}) is less than agreed price (${order.agreed_price})`,
+        error: `Paid amount (${verified.verifiedAmount}) is less than the agreed price (${order.agreed_price})`,
       });
     }
 

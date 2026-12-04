@@ -14,13 +14,17 @@ import {
 const apiEndpoint = import.meta.env.VITE_API_URL;
 
 const STATUS_OPTIONS = [
-  { value: "", label: "All Requests" },
   { value: "new_request", label: "New Request" },
   { value: "called_quoted", label: "Called & Quoted" },
   { value: "confirmed_paid", label: "Confirmed & Paid" },
   { value: "in_production", label: "In Production" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
+];
+
+const FILTER_OPTIONS = [
+  { value: "", label: "All Requests" },
+  ...STATUS_OPTIONS,
 ];
 
 const STATUS_BADGES = {
@@ -32,12 +36,15 @@ const STATUS_BADGES = {
   cancelled: "bg-rose-100 text-rose-700 border-rose-200",
 };
 
-function formatStatus(status) {
-  return (
-    STATUS_OPTIONS.find((s) => s.value === status)?.label ||
-    status.replace(/_/g, " ")
-  );
-}
+const DEFAULT_BADGE = "bg-slate-100 text-slate-700 border-slate-200";
+
+const formatStatus = (status) =>
+  STATUS_OPTIONS.find((s) => s.value === status)?.label ||
+  String(status || "").replace(/_/g, " ");
+
+const cleanTelegram = (username) => username?.replace(/^@/, "");
+
+/* ---------- Main component ---------- */
 
 export default function CustomOrdersManager() {
   const [orders, setOrders] = useState([]);
@@ -76,14 +83,14 @@ export default function CustomOrdersManager() {
     <div className="space-y-6">
       {toastNode}
 
-      {/* Header & Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
             Custom Design Requests
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">
-            Call customers, quote prices, verify payments, and track production.
+            Call customers, quote prices, and track production. Customers pay
+            from their own Orders page.
           </p>
         </div>
 
@@ -94,7 +101,7 @@ export default function CustomOrdersManager() {
             aria-label="Filter by status"
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[#3e9d24] focus:ring-2 focus:ring-[#3e9d24]/30"
           >
-            {STATUS_OPTIONS.map((opt) => (
+            {FILTER_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -112,7 +119,6 @@ export default function CustomOrdersManager() {
         </div>
       </div>
 
-      {/* Content */}
       {loading ? (
         <div className="flex items-center justify-center py-16 text-slate-500 gap-2 text-sm">
           <Spinner className="h-5 w-5 text-[#3e9d24]" />
@@ -126,109 +132,16 @@ export default function CustomOrdersManager() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {orders.map((order) => {
-            const cleanTg = order.telegram_username?.replace(/^@/, "");
-            return (
-              <div
-                key={order.id}
-                className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col"
-              >
-                {/* Image Header */}
-                <div className="relative h-48 bg-slate-100">
-                  <img
-                    src={order.reference_image_url}
-                    alt={`Design by ${order.customer_name}`}
-                    className="w-full h-full object-cover"
-                  />
-                  <span
-                    className={`absolute top-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full border ${
-                      STATUS_BADGES[order.status] ||
-                      "bg-slate-100 text-slate-700 border-slate-200"
-                    }`}
-                  >
-                    {formatStatus(order.status)}
-                  </span>
-                  <span className="absolute top-3 right-3 bg-slate-900/75 text-white text-xs font-semibold px-2 py-0.5 rounded-md">
-                    #{order.id}
-                  </span>
-                </div>
-
-                {/* Body */}
-                <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-bold text-slate-900 text-base">
-                        {order.customer_name}
-                      </h3>
-                      <span className="text-xs text-slate-400 shrink-0">
-                        {new Date(order.created_at).toLocaleDateString()}
-                      </span>
-                    </div>
-
-                    {/* Quick Call & Telegram Links */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <a
-                        href={`tel:${order.phone_number}`}
-                        className="inline-flex items-center gap-1 font-semibold text-[#2f7d1b] bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg hover:bg-green-100"
-                      >
-                        Call {order.phone_number}
-                      </a>
-
-                      {cleanTg && (
-                        <a
-                          href={`https://t.me/${cleanTg}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg hover:bg-sky-100"
-                        >
-                          @{cleanTg}
-                        </a>
-                      )}
-                    </div>
-
-                    <p className="text-sm text-slate-600 line-clamp-3 pt-1">
-                      {order.description}
-                    </p>
-                  </div>
-
-                  {/* Pricing / Payment Footer */}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <div className="text-xs">
-                      {order.agreed_price != null ? (
-                        <div>
-                          <span className="text-slate-500">Quote: </span>
-                          <span className="font-bold text-slate-900">
-                            {Number(order.agreed_price).toLocaleString()} ETB
-                          </span>
-                          {order.payment_status === "paid" && (
-                            <span className="ml-1.5 text-emerald-600 font-bold">
-                              (Paid)
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-amber-700 font-medium">
-                          Not quoted yet
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedOrder(order)}
-                      className={btnPrimary}
-                    >
-                      Manage
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {orders.map((order) => (
+            <OrderCard
+              key={order.id}
+              order={order}
+              onManage={() => setSelectedOrder(order)}
+            />
+          ))}
         </div>
       )}
 
-      {/* Manage Order Modal */}
       {selectedOrder && (
         <ManageCustomOrderModal
           order={selectedOrder}
@@ -241,7 +154,132 @@ export default function CustomOrdersManager() {
   );
 }
 
-/* ---------- Modal: Quote/Status Update + Payment Verification ---------- */
+/* ---------- Order card ---------- */
+
+function OrderCard({ order, onManage }) {
+  const tg = cleanTelegram(order.telegram_username);
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+      <div className="relative h-48 bg-slate-100">
+        <img
+          src={order.reference_image_url}
+          alt={`Design by ${order.customer_name}`}
+          className="w-full h-full object-cover"
+        />
+        <span
+          className={`absolute top-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full border ${
+            STATUS_BADGES[order.status] || DEFAULT_BADGE
+          }`}
+        >
+          {formatStatus(order.status)}
+        </span>
+        <span className="absolute top-3 right-3 bg-slate-900/75 text-white text-xs font-semibold px-2 py-0.5 rounded-md">
+          #{order.id}
+        </span>
+      </div>
+
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
+        <div className="space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-bold text-slate-900 text-base">
+              {order.customer_name}
+            </h3>
+            <span className="text-xs text-slate-400 shrink-0">
+              {new Date(order.created_at).toLocaleDateString()}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <a
+              href={`tel:${order.phone_number}`}
+              className="inline-flex items-center gap-1 font-semibold text-[#2f7d1b] bg-green-50 border border-green-200 px-2.5 py-1 rounded-lg hover:bg-green-100"
+            >
+              Call {order.phone_number}
+            </a>
+
+            {tg && (
+              <a
+                href={`https://t.me/${tg}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg hover:bg-sky-100"
+              >
+                @{tg}
+              </a>
+            )}
+          </div>
+
+          <p className="text-sm text-slate-600 line-clamp-3 pt-1">
+            {order.description}
+          </p>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="text-xs">
+            {order.agreed_price != null ? (
+              <div>
+                <span className="text-slate-500">Quote: </span>
+                <span className="font-bold text-slate-900">
+                  {Number(order.agreed_price).toLocaleString()} ETB
+                </span>
+                {order.payment_status === "paid" && (
+                  <span className="ml-1.5 text-emerald-600 font-bold">
+                    (Paid)
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="text-amber-700 font-medium">Not quoted yet</span>
+            )}
+          </div>
+
+          <button type="button" onClick={onManage} className={btnPrimary}>
+            Manage
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Modal: quote + status (payment is read-only) ---------- */
+
+function PaymentSummary({ order }) {
+  if (order.payment_status === "paid") {
+    return (
+      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm text-emerald-900 space-y-1">
+        <p className="font-bold">Paid & Verified</p>
+        <p className="text-xs">
+          Method:{" "}
+          <span className="uppercase font-semibold">
+            {order.payment_method}
+          </span>{" "}
+          • Amount:{" "}
+          <span className="font-semibold">
+            {Number(order.verified_amount).toLocaleString()} ETB
+          </span>
+        </p>
+        <p className="text-xs font-mono">Ref: {order.payment_reference}</p>
+      </div>
+    );
+  }
+
+  if (order.agreed_price == null) {
+    return (
+      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        Save the agreed price so the customer can see it and pay.
+      </p>
+    );
+  }
+
+  return (
+    <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+      Waiting for the customer to pay{" "}
+      {Number(order.agreed_price).toLocaleString()} ETB from their Orders page.
+    </p>
+  );
+}
 
 function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
   const [status, setStatus] = useState(order.status);
@@ -249,30 +287,21 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
   const [adminNotes, setAdminNotes] = useState(order.admin_notes ?? "");
   const [saving, setSaving] = useState(false);
 
-  // Payment verification state
-  const [method, setMethod] = useState(order.payment_method || "telebirr");
-  const [reference, setReference] = useState("");
-  const [accountSuffix, setAccountSuffix] = useState("");
-  const [verifying, setVerifying] = useState(false);
+  const tg = cleanTelegram(order.telegram_username);
 
-  const busy = saving || verifying;
-
-  const handleSaveDetails = async (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     try {
       setSaving(true);
-      const payload = {
-        status,
-        agreed_price: agreedPrice === "" ? null : Number(agreedPrice),
-        admin_notes: adminNotes,
-      };
-
       const { data } = await axios.patch(
         `${apiEndpoint}/custom-orders/${order.id}`,
-        payload,
+        {
+          status,
+          agreed_price: agreedPrice === "" ? null : Number(agreedPrice),
+          admin_notes: adminNotes,
+        },
         { withCredentials: true },
       );
-
       onUpdated(data.data);
       notify("Custom order updated");
     } catch (err) {
@@ -282,44 +311,14 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
     }
   };
 
-  const handleVerifyPayment = async (e) => {
-    e.preventDefault();
-    try {
-      setVerifying(true);
-      const { data } = await axios.post(
-        `${apiEndpoint}/custom-orders/${order.id}/verify-payment`,
-        {
-          method,
-          reference,
-          accountSuffix: method === "cbe" ? accountSuffix : undefined,
-        },
-        { withCredentials: true },
-      );
-
-      onUpdated(data.data);
-      notify(
-        data.payerName
-          ? `Payment verified from ${data.payerName}`
-          : "Payment verified",
-      );
-      setReference("");
-      setAccountSuffix("");
-    } catch (err) {
-      notify(getErrorMessage(err, "Payment verification failed"), "error");
-    } finally {
-      setVerifying(false);
-    }
-  };
-
   return (
     <Modal
       title={`Custom Order #${order.id} — ${order.customer_name}`}
       onClose={onClose}
       maxWidth="max-w-lg"
-      busy={busy}
+      busy={saving}
     >
       <div className="p-6 space-y-6">
-        {/* Reference Image Preview */}
         <a
           href={order.reference_image_url}
           target="_blank"
@@ -334,7 +333,6 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
           />
         </a>
 
-        {/* Customer Contact & Request Info */}
         <div className="bg-slate-50 rounded-xl p-4 space-y-2 text-sm border border-slate-200/80">
           <div className="flex flex-wrap gap-x-6 gap-y-1">
             <div>
@@ -346,16 +344,16 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
                 {order.phone_number}
               </a>
             </div>
-            {order.telegram_username && (
+            {tg && (
               <div>
                 <span className="text-slate-500">Telegram: </span>
                 <a
-                  href={`https://t.me/${order.telegram_username.replace(/^@/, "")}`}
+                  href={`https://t.me/${tg}`}
                   target="_blank"
                   rel="noreferrer"
                   className="font-semibold text-sky-700 underline"
                 >
-                  @{order.telegram_username.replace(/^@/, "")}
+                  @{tg}
                 </a>
               </div>
             )}
@@ -370,8 +368,7 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
           </div>
         </div>
 
-        {/* Form 1: Quote & Status */}
-        <form onSubmit={handleSaveDetails} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Order Status</label>
@@ -380,7 +377,7 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
                 onChange={(e) => setStatus(e.target.value)}
                 className={inputClass}
               >
-                {STATUS_OPTIONS.filter((s) => s.value !== "").map((opt) => (
+                {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
@@ -414,96 +411,18 @@ function ManageCustomOrderModal({ order, onClose, onUpdated, notify }) {
           </div>
 
           <div className="flex justify-end">
-            <button type="submit" disabled={busy} className={btnPrimary}>
+            <button type="submit" disabled={saving} className={btnPrimary}>
               {saving && <Spinner />}
               {saving ? "Saving…" : "Save Details"}
             </button>
           </div>
         </form>
 
-        {/* Form 2: Payment Verification (CBE / Telebirr) */}
         <div className="border-t border-slate-200 pt-5">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-            Payment Verification
+            Payment
           </h4>
-
-          {order.payment_status === "paid" ? (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm text-emerald-900 space-y-1">
-              <p className="font-bold">Paid & Verified</p>
-              <p className="text-xs">
-                Method:{" "}
-                <span className="uppercase font-semibold">
-                  {order.payment_method}
-                </span>{" "}
-                • Amount:{" "}
-                <span className="font-semibold">
-                  {Number(order.verified_amount).toLocaleString()} ETB
-                </span>
-              </p>
-              <p className="text-xs font-mono">
-                Ref: {order.payment_reference}
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleVerifyPayment} className="space-y-3">
-              {order.agreed_price == null && (
-                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  Save the agreed price above before verifying payment.
-                </p>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={labelClass}>Method</label>
-                  <select
-                    value={method}
-                    onChange={(e) => setMethod(e.target.value)}
-                    className={inputClass}
-                  >
-                    <option value="telebirr">Telebirr</option>
-                    <option value="cbe">CBE</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>Transaction Reference</label>
-                  <input
-                    type="text"
-                    required
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    placeholder="FT... or Receipt No"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              {method === "cbe" && (
-                <div>
-                  <label className={labelClass}>CBE Account Suffix</label>
-                  <input
-                    type="text"
-                    required
-                    value={accountSuffix}
-                    onChange={(e) => setAccountSuffix(e.target.value)}
-                    placeholder="Last digits of sender/account suffix"
-                    className={inputClass}
-                  />
-                </div>
-              )}
-
-              <div className="flex justify-end pt-1">
-                <button
-                  type="submit"
-                  disabled={busy || order.agreed_price == null}
-                  className={btnPrimary}
-                >
-                  {verifying && <Spinner />}
-                  {verifying ? "Verifying…" : "Verify Payment"}
-                </button>
-              </div>
-            </form>
-          )}
+          <PaymentSummary order={order} />
         </div>
       </div>
     </Modal>

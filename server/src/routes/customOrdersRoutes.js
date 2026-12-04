@@ -3,11 +3,12 @@ import { Router } from "express";
 import multer from "multer";
 import {
   createCustomOrder,
+  getCustomOrdersByUser,
   listCustomOrders,
   updateCustomOrder,
   verifyCustomOrderPayment,
 } from "../controllers/customOrdersController.js";
-import { requireAdmin } from "../middleware/authMiddleware.js";
+import { requireAdmin, requireAuth } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
@@ -41,11 +42,12 @@ const handleReferenceImageUpload = (req, res, next) => {
 };
 
 // Customer submits custom design + phone number + 1 image
-router.post("/", handleReferenceImageUpload, createCustomOrder);
+router.post("/", requireAuth, handleReferenceImageUpload, createCustomOrder);
+router.get("/mine", requireAuth, getCustomOrdersByUser);
+router.post("/:id/verify-payment", requireAuth, verifyCustomOrderPayment);
 
 // Admin routes (ensure auth middleware runs before requireAdmin if not already global)
 router.get("/", requireAdmin, listCustomOrders);
 router.patch("/:id", requireAdmin, updateCustomOrder);
-router.post("/:id/verify-payment", requireAdmin, verifyCustomOrderPayment);
 
 export default router;

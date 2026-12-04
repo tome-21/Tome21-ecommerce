@@ -54,6 +54,13 @@ export async function findCustomOrderById(id) {
   return rows[0] || null;
 }
 
+export async function findCustomOrderByUserId(userId) {
+  const { rows } = await query(`SELECT * FROM custom_orders WHERE user_id = $1`, [
+    userId,
+  ]);
+  return rows;
+}
+
 export async function updateCustomOrderDetails(
   id,
   { status, agreedPrice, adminNotes },
