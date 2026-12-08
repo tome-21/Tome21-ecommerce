@@ -10,14 +10,13 @@ const BANNERS = [
 ];
 
 const COUNT = BANNERS.length;
-const LAST = COUNT + 1; // index of the trailing clone
+const LAST = COUNT + 1;
 const INTERVAL_MS = 5000;
 
-// [last, ...banners, first]: the clones let the loop wrap in both directions
 const SLIDES = [BANNERS[COUNT - 1], ...BANNERS, BANNERS[0]];
 
 export default function Carousel() {
-  const [index, setIndex] = useState(1); // 1 = first real slide
+  const [index, setIndex] = useState(1);
   const [animate, setAnimate] = useState(true);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -30,7 +29,6 @@ export default function Carousel() {
     setIndex(Math.max(0, Math.min(i, LAST)));
   }, []);
 
-  // Pause autoplay while hovering (mouse only), dragging, or in a background tab
   useEffect(() => {
     const onChange = () => setTabHidden(document.hidden);
     document.addEventListener("visibilitychange", onChange);
@@ -39,14 +37,12 @@ export default function Carousel() {
 
   const paused = hovered || dragging || tabHidden;
 
-  // Restarts after every slide change, so a manual move never triggers an instant auto-advance
   useEffect(() => {
     if (paused) return;
     const timer = setTimeout(() => go(index + 1), INTERVAL_MS);
     return () => clearTimeout(timer);
   }, [index, paused, go]);
 
-  // After sliding onto a clone, silently jump to the matching real slide
   const handleTransitionEnd = (e) => {
     if (e.target !== e.currentTarget) return;
     if (index === 0) {
@@ -61,9 +57,9 @@ export default function Carousel() {
   /* ---------- Drag / swipe (touch + mouse) ---------- */
 
   const handlePointerDown = (e) => {
-    if (e.target.closest("button")) return; // let the dots handle their own clicks
+    if (e.target.closest("button")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (index === 0 || index === LAST) return; // wrap jump still pending
+    if (index === 0 || index === LAST) return;
     startX.current = e.clientX;
     setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -85,7 +81,7 @@ export default function Carousel() {
 
     if (dx < -threshold) go(index + 1);
     else if (dx > threshold) go(index - 1);
-    else go(index); // not far enough, ease back into place
+    else go(index);
   };
 
   const activeDot = (index - 1 + COUNT) % COUNT;
@@ -94,7 +90,7 @@ export default function Carousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Featured banners"
-      className="relative w-full h-[240px] sm:h-[380px] md:h-[460px] lg:h-[520px] overflow-hidden bg-neutral-900 select-none touch-pan-y cursor-grab active:cursor-grabbing"
+      className="relative w-full h-auto sm:h-[380px] md:h-[460px] lg:h-[520px] overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={finishDrag}
@@ -105,7 +101,7 @@ export default function Carousel() {
       {/* Sliding track */}
       <div
         onTransitionEnd={handleTransitionEnd}
-        className={`flex w-full h-full will-change-transform ${
+        className={`flex items-center w-full sm:h-full will-change-transform ${
           animate && !dragging
             ? "transition-transform duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:duration-200"
             : ""
@@ -118,24 +114,24 @@ export default function Carousel() {
           <div
             key={`${slide.id}-${i}`}
             aria-hidden={i === 0 || i === LAST}
-            className="w-full h-full shrink-0"
+            className="w-full sm:h-full shrink-0"
           >
             <img
               src={slide.image}
               alt={slide.alt}
               decoding="async"
               draggable="false"
-              className="w-full h-full object-cover object-center"
+              className="block w-full h-auto sm:h-full sm:object-cover object-center"
             />
           </div>
         ))}
       </div>
 
       {/* Bottom shadow for dot contrast */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-20 bg-gradient-to-t from-black/40 to-transparent" />
 
       {/* Dots (clickable) */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center">
+      <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 flex items-center">
         {BANNERS.map((banner, i) => (
           <button
             key={banner.id}
