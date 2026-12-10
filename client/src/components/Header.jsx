@@ -120,7 +120,7 @@ export default function Header({ cartCount = 0 }) {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#43a627] via-[#3e9d24] to-[#35881e] text-white border-b border-black/10 shadow-sm">
+    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#faf7f8] to-[#DE9F45] text-white border-b border-black/10 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-3 sm:gap-5">
         {/* Brand Wordmark */}
         <Link
@@ -128,7 +128,7 @@ export default function Header({ cartCount = 0 }) {
           className={`text-xl sm:text-2xl font-extrabold tracking-tight shrink-0 rounded-lg px-1 py-0.5 flex items-baseline gap-0.5 ${focusRing}`}
           aria-label="Tome21 home"
         >
-          <span>Tome</span>
+          <span className="text-amber-700">Tome</span>
           <span className="text-yellow-300">21</span>
         </Link>
 

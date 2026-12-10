@@ -11,7 +11,7 @@ const BANNERS = [
 
 const COUNT = BANNERS.length;
 const LAST = COUNT + 1;
-const INTERVAL_MS = 5000;
+const INTERVAL_MS = 4000;
 
 const SLIDES = [BANNERS[COUNT - 1], ...BANNERS, BANNERS[0]];
 
